@@ -33,6 +33,10 @@ function requestError(error: unknown, onSessionExpired: () => void): string {
 
     if (status === 404) return 'A tarefa já não está disponível. Atualize a lista.'
 
+    if (status === 409) {
+      return 'A atribuição foi alterada por outro utilizador. Atualiza a tarefa antes de tentares novamente.'
+    }
+
     if (status === 422) {
       const fields = fieldErrors(error)
       const firstFieldError = Object.values(fields)[0]
@@ -204,7 +208,11 @@ export function TasksPage({ onSessionExpired }: Props) {
     setSaveError('')
     setConfirmation(null)
     try {
-      const result = await assignTask(detail.id, selectedProvider.id)
+      const result = await assignTask(
+        detail.id,
+        selectedProvider.id,
+        detail.assignment_version,
+      )
       if (result.id !== detail.id || result.service_provider_id !== selectedProvider.id) {
         throw new Error('A API não confirmou a atribuição esperada.')
       }
