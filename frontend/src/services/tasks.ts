@@ -21,6 +21,7 @@ export type TaskDetail = TaskSummary & {
   property_address: string | null
   scheduled_end_at: string | null
   started_at: string | null
+  assignment_version: number
 }
 
 export type TaskEvidence = {
@@ -115,14 +116,31 @@ export async function getTaskEvidenceFile(fileUrl: string): Promise<Blob> {
   return response.data
 }
 
-export async function assignTask(id: number, providerId: number): Promise<AssignmentResult> {
+export async function assignTask(
+  id: number,
+  providerId: number,
+  expectedAssignmentVersion: number,
+): Promise<AssignmentResult> {
   await api.get('/sanctum/csrf-cookie')
 
-  const response = await api.patch<{ data: AssignmentResult }>(`/api/tasks/${id}`, {
-    service_provider_id: providerId,
+  const form = new URLSearchParams({
+    _method: 'PATCH',
+    service_provider_id: String(providerId),
+    expected_assignment_version: String(expectedAssignmentVersion),
   })
 
-  return response.data.data
+  const response = await api.post<{
+    data: Omit<AssignmentResult, 'service_provider_id'> & {
+      service_provider_id: number | string
+    }
+  }>(`/api/tasks/${id}`, form)
+
+  const assignment = response.data.data
+
+  return {
+    ...assignment,
+    service_provider_id: Number(assignment.service_provider_id),
+  }
 }
 
 export async function completeTask(id: number): Promise<TaskDetail> {
