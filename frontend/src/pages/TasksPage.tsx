@@ -396,7 +396,8 @@ export function TasksPage({ onSessionExpired }: Props) {
               />
             )}
           </div>
-
+          
+          <div>
           <TaskDetailPanel
             selectedId={selectedId}
             detail={detail}
@@ -415,6 +416,7 @@ export function TasksPage({ onSessionExpired }: Props) {
             saveError={saveError}
             onAssign={(event) => void handleAssign(event)}
           />
+          </div>
         </div>
       )}
     </section>

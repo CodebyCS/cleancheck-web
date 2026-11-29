@@ -108,8 +108,10 @@ export function TaskDetailPanel({
     }, [taskId])
 
   return (
-    <div className="task-detail">
+    <>
       <h3>Detalhe</h3>
+
+      <div className="task-detail">
 
       {selectedId === null && (
         <p>Selecione uma tarefa para ver o detalhe e atribuir um prestador.</p>
@@ -271,5 +273,6 @@ export function TaskDetailPanel({
         </>
       )}
     </div>
+  </>
   )
 }
