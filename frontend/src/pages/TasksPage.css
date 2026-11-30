@@ -611,3 +611,53 @@
   color: var(--text-danger);
   border-color: var(--text-danger);
 }
+
+.task-selectable-card .task-select-control {
+  top: 12px;
+  right: auto;
+  left: 10px;
+  border: 0;
+  background: transparent;
+}
+
+.task-selectable-card:has(.task-select-control) .task-item {
+  padding-left: 52px;
+}
+
+.task-list-card-header,
+.task-list-card-title,
+.task-list-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.task-list-card-header {
+  justify-content: space-between;
+}
+
+.task-list-card-title {
+  min-width: 0;
+}
+
+.task-list-card-id {
+  padding: 1px 5px;
+  border: 1px solid var(--border, #d9e5e7);
+  border-radius: 4px;
+  color: var(--text-muted);
+}
+
+.task-list-card-schedule {
+  color: var(--text-heading);
+}
+
+.task-list-card-meta {
+  color: var(--text-muted);
+}
+
+.task-selectable-card .task-item[aria-current='true'] {
+  border-color: var(--brand-primary);
+  background: var(--surface-page);
+  box-shadow: inset 3px 0 var(--brand-primary);
+}
