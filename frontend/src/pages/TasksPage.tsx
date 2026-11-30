@@ -102,6 +102,7 @@ export function TasksPage({ onSessionExpired }: Props) {
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailError, setDetailError] = useState('')
   const [providerId, setProviderId] = useState('')
+  const [editingAssignment, setEditingAssignment] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
@@ -168,6 +169,7 @@ export function TasksPage({ onSessionExpired }: Props) {
     setDetail(null)
     setDetailError('')
     setProviderId('')
+    setEditingAssignment(false)
     setSaveError('')
     setConfirmation(null)
     setDetailLoading(true)
@@ -220,6 +222,26 @@ export function TasksPage({ onSessionExpired }: Props) {
     }
   }
 
+  function startAssignmentEdit() {
+    if (!detail || saving || detailLoading || detailError) return
+
+    setProviderId(
+      detail.service_provider_id === null ? '' : String(detail.service_provider_id),
+    )
+    setSaveError('')
+    setEditingAssignment(true)
+  }
+
+  function cancelAssignmentEdit() {
+    if (saving) return
+
+    setProviderId(
+      detail?.service_provider_id == null ? '' : String(detail.service_provider_id),
+    )
+    setSaveError('')
+    setEditingAssignment(false)
+  }
+
   async function handleAssign(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!detail || !providerId) return
@@ -239,6 +261,18 @@ export function TasksPage({ onSessionExpired }: Props) {
       )
       if (result.id !== detail.id || result.service_provider_id !== selectedProvider.id) {
         throw new Error('A API não confirmou a atribuição esperada.')
+      }
+      if (selectedIdRef.current === result.id) {
+        setDetail((current) => {
+          if (!current || current.id !== result.id) return current
+
+          return {
+            ...current,
+            service_provider_id: result.service_provider_id,
+            service_provider: selectedProvider.name,
+          }
+        })
+        setEditingAssignment(false)
       }
       setConfirmation({
         taskId: result.id,
@@ -432,6 +466,20 @@ export function TasksPage({ onSessionExpired }: Props) {
       setCompletingSelected(false)
     }
   }
+    if (showReview) {
+      return (
+        <section className="tasks-page" aria-labelledby="tasks-review-title">
+          <header className="tasks-heading">
+            <h1 id="tasks-review-title">Revisão</h1>
+            <Button variant="secondary" onClick={() => setShowReview(false)}>
+              Voltar às tarefas
+            </Button>
+          </header>
+
+          <TaskReviewQueue describeError={describeReviewError} />
+        </section>
+      )
+    }
 
   return (
     <section className="tasks-page" aria-labelledby="tasks-title">
@@ -684,6 +732,9 @@ export function TasksPage({ onSessionExpired }: Props) {
             saving={saving}
             providers={providers}
             providerId={providerId}
+            editingAssignment={editingAssignment}
+            onEditAssignment={startAssignmentEdit}
+            onCancelAssignment={cancelAssignmentEdit}
             onProviderChange={setProviderId}
             saveError={saveError}
             onAssign={(event) => void handleAssign(event)}

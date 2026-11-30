@@ -487,3 +487,127 @@
   height: 18px;
   margin: 0;
 }
+
+.task-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border, #d9e5e7);
+}
+
+.task-detail-header h4 {
+  margin: 0;
+  color: var(--text-heading);
+  font-size: var(--text-title);
+}
+
+.task-detail-header h4 span {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.task-detail-header p {
+  margin: 4px 0 0;
+}
+
+.task-detail-status {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface-page);
+  color: var(--text-heading);
+  font-weight: var(--weight-semibold);
+}
+
+.task-detail-status[data-status='pending'] {
+  color: var(--text-warning);
+}
+
+.task-detail-status[data-status='completed'] {
+  color: var(--text-success);
+}
+
+.task-detail-status[data-status='rejected'],
+.task-detail-status[data-status='cancelled'] {
+  color: var(--text-danger);
+}
+
+.task-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.task-detail-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border, #d9e5e7);
+  border-radius: 8px;
+  background: var(--surface-page);
+}
+
+.task-detail-card h4 {
+  margin: 0 0 12px;
+  color: var(--text-heading);
+  font-size: var(--text-base);
+}
+
+.task-detail-card .task-fields {
+  margin: 0;
+}
+
+.task-detail-assignment,
+.task-detail .task-evidence {
+  margin-top: 12px;
+}
+
+.task-detail-assignment > div:last-child {
+  margin-top: 12px;
+}
+
+.task-detail .task-detail-empty {
+  margin: 0;
+  padding: 24px 12px;
+  border: 1px dashed var(--border, #d9e5e7);
+  border-radius: 6px;
+  background: var(--surface-card);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.task-detail-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border, #d9e5e7);
+}
+
+.task-detail-footer .task-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.task-detail-footer-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.task-detail-footer-meta .task-limitation {
+  margin: 0;
+}
+
+.task-detail-footer .task-detail-cancel {
+  color: var(--text-danger);
+  border-color: var(--text-danger);
+}
