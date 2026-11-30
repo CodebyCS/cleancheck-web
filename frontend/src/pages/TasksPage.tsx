@@ -16,6 +16,7 @@ import { TaskListView } from '../components/tasks/TaskListView'
 import { TaskDetailPanel } from '../components/tasks/TaskDetailPanel'
 import { AssignmentWarnings } from '../components/tasks/AssignmentWarnings'
 import './TasksPage.css'
+import { TaskReviewQueue } from '../components/tasks/TaskReviewQueue'
 
 type Props = { onSessionExpired: () => void }
 type Confirmation = { taskId: number; providerId: number; providerName: string }
@@ -109,6 +110,12 @@ export function TasksPage({ onSessionExpired }: Props) {
   const weekRange = getTaskWeekRange(weekAnchor)
   const weekDateFormatter = new Intl.DateTimeFormat('pt-PT', { dateStyle: 'medium' })
   const weekLabel = `${weekDateFormatter.format(weekRange.start)} – ${weekDateFormatter.format(weekRange.end)}` 
+  const [showReview, setShowReview] = useState(false)
+
+  const describeReviewError = useCallback(
+    (error: unknown) => requestError(error, onSessionExpired),
+    [onSessionExpired],
+  )
 
   const refresh = useCallback(async () => {
     setLoading(true)
@@ -271,6 +278,21 @@ export function TasksPage({ onSessionExpired }: Props) {
     }
   }
 
+    if (showReview) {
+      return (
+        <section className="tasks-page" aria-labelledby="tasks-review-title">
+          <header className="tasks-heading">
+            <h1 id="tasks-review-title">Revisão</h1>
+            <Button variant="secondary" onClick={() => setShowReview(false)}>
+              Voltar às tarefas
+            </Button>
+          </header>
+
+          <TaskReviewQueue describeError={describeReviewError} />
+        </section>
+      )
+    }
+
 
   return (
     <section className="tasks-page" aria-labelledby="tasks-title">
@@ -287,6 +309,10 @@ export function TasksPage({ onSessionExpired }: Props) {
             disabled={loading}
           >
             {loading ? 'A atualizar...' : 'Atualizar'}
+          </Button>
+
+          <Button variant="secondary" onClick={() => setShowReview(true)}>
+            Revisão
           </Button>
 
           <ManualInspectionForm onCreated={() => void refresh()} />
