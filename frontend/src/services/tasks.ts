@@ -143,9 +143,12 @@ export async function assignTask(
   }
 }
 
-export async function completeTask(id: number): Promise<TaskDetail> {
+export async function completeTask(id: number, reason: string): Promise<TaskDetail> {
   await api.get('/sanctum/csrf-cookie')
-  const response = await api.post<{ data: TaskDetail }>(`/api/tasks/${id}/complete`)
+  const response = await api.post<{ data: TaskDetail }>(
+    `/api/tasks/${id}/complete`,
+    { reason },
+  )
   return response.data.data
 }
 
