@@ -14,6 +14,7 @@ type TaskAction = 'complete' | 'cancel' | 'restore'
 type Props = {
   selectedId: number | null
   detail: TaskDetail | null
+  currentTime: number
   detailLoading: boolean
   detailError: string
   onRetryDetail: () => void
@@ -37,6 +38,7 @@ type EvidencePreview = TaskEvidence & {
 export function TaskDetailPanel({
   selectedId,
   detail,
+  currentTime,
   detailLoading,
   detailError,
   onRetryDetail,
@@ -107,7 +109,7 @@ export function TaskDetailPanel({
       }
     }, [taskId])
 
-    const completionNotYetAvailable = detail !== null && Date.now() < Date.parse(detail.scheduled_start_at)
+    const completionNotYetAvailable = detail !== null && currentTime < Date.parse(detail.scheduled_start_at)
 
   return (
     <div className="task-detail">

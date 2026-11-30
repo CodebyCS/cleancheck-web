@@ -150,10 +150,6 @@ export function TasksPage({ onSessionExpired }: Props) {
     return () => window.clearInterval(timer)
   }, [])
 
-  useEffect(() => {
-    setSelectedTaskIds(new Set())
-  }, [showCompletedOnly, overdueOnly, showDeleted, viewMode, weekRange.from, weekRange.to])
-
   async function openTask(id: number) {
     selectedIdRef.current = id
     const requestId = ++detailRequestRef.current
@@ -324,6 +320,10 @@ export function TasksPage({ onSessionExpired }: Props) {
       || (task.status === 'completed' && task.missing_evidence)
   }
 
+  function clearTaskSelection() {
+    setSelectedTaskIds(new Set())
+  }
+
   function toggleTaskSelection(id: number) {
     const task = tasksInCurrentList.find((item) => item.id === id)
     if (!task || !isTaskSelectable(task)) return
@@ -434,7 +434,8 @@ export function TasksPage({ onSessionExpired }: Props) {
             <input
               type="checkbox"
               checked={showCompletedOnly}
-              onChange={(event) => setShowCompletedOnly(event.target.checked)}
+              onChange={(event) => {clearTaskSelection()
+                setShowCompletedOnly(event.target.checked)}}
             />
             <span>Concluídas</span>
           </label>
@@ -443,7 +444,8 @@ export function TasksPage({ onSessionExpired }: Props) {
             <input
               type="checkbox"
               checked={overdueOnly}
-              onChange={(event) => setOverdueOnly(event.target.checked)}
+              onChange={(event) => {clearTaskSelection()
+                setOverdueOnly(event.target.checked)}}
             />
             <span>Atrasadas</span>
           </label>
@@ -452,7 +454,8 @@ export function TasksPage({ onSessionExpired }: Props) {
             <input
               type="checkbox"
               checked={showDeleted}
-              onChange={(event) => setShowDeleted(event.target.checked)}
+              onChange={(event) => {clearTaskSelection()
+                setShowDeleted(event.target.checked)}}
             />
             <span>Mostrar apagadas</span>
           </label>
@@ -462,7 +465,8 @@ export function TasksPage({ onSessionExpired }: Props) {
             <select
               className='min-h-9 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700'
               value={filterProviderId}
-              onChange={(event) => setFilterProviderId(event.target.value)}
+              onChange={(event) =>{clearTaskSelection()
+                setFilterProviderId(event.target.value)}}
             >
               <option value="">Todos os prestadores</option>
               {providerOptions.map((provider) => (
@@ -478,7 +482,8 @@ export function TasksPage({ onSessionExpired }: Props) {
             <select
               className='min-h-9 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700'
               value={filterPropertyId}
-              onChange={(event) => setFilterPropertyId(event.target.value)}
+              onChange={(event) => {clearTaskSelection()
+                setFilterPropertyId(event.target.value)}}
             >
               <option value="">Todos os imóveis</option>
               {properties.map((property) => (
@@ -634,6 +639,7 @@ export function TasksPage({ onSessionExpired }: Props) {
           <TaskDetailPanel
             selectedId={selectedId}
             detail={detail}
+            currentTime={currentTime}
             detailLoading={detailLoading}
             detailError={detailError}
             onRetryDetail={() => void refreshDetail()}
