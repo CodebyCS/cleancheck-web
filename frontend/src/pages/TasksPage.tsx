@@ -242,11 +242,24 @@ export function TasksPage({ onSessionExpired }: Props) {
       return
     }
 
+    let completionReason = ''
+
+    if (action === 'complete') {
+      const input = window.prompt('Indica o motivo da conclusão pela gestão.')
+      if (input === null) return
+
+      completionReason = input.trim()
+      if (!completionReason || completionReason.length > 500) {
+        setTaskActionError('Indica um motivo com 1 a 500 caracteres.')
+        return
+      }
+    }
+
     setTaskAction(action)
     setTaskActionError('')
 
     try {
-      if (action === 'complete') await completeTask(detail.id)
+      if (action === 'complete') await completeTask(detail.id, completionReason)
       if (action === 'cancel') await cancelTask(detail.id)
       if (action === 'restore') await restoreTask(detail.id)
 
