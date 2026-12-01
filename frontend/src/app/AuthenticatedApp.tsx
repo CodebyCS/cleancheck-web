@@ -3,7 +3,6 @@ import type { AppUser } from '../api'
 import { Navigation } from '../components/Navigation'
 import { pageTitles } from '../components/navigationConfig'
 import type { Page } from '../components/navigationConfig'
-import { ApiHealthStatus } from '../diagnostics/components/ApiHealthStatus'
 import { DashboardPage } from '../pages/DashboardPage'
 import { IcalImportPage } from '../pages/IcalImportPage'
 import { IcalSourcesPage } from '../pages/IcalSourcesPage'
@@ -62,7 +61,6 @@ export function AuthenticatedApp({
     return (
       <main className="login-page">
         <div className="login-api-status">
-          <ApiHealthStatus />
         </div>
 
         <div className="provider-card">
@@ -158,7 +156,7 @@ export function AuthenticatedApp({
           </div>
 
           <div className="admin-topbar-actions">
-            <ApiHealthStatus />
+            
 
             <time className="admin-date">{today}</time>
 
