@@ -52,7 +52,7 @@ O menu à esquerda dá acesso a todas as páginas:
 | Funcionários | Prestadores (equipas de limpeza) |
 | Apartamentos | Imóveis geridos |
 | Calendário e reservas | Importação manual de reservas a partir de um ficheiro iCal |
-| Fontes iCal | Calendários do Airbnb e do Booking sincronizados por imóvel |
+| Fontes iCal | Calendários do Airbnb sincronizados por imóvel |
 | Avisos | Alterações de reservas |
 | Tarifas | Valores pagos por serviço |
 | Checklists | Itens que o prestador confirma em cada tarefa |
@@ -100,7 +100,7 @@ Para criar ou alterar um imóvel, carregue em **+ Novo imóvel** ou em **Editar*
 | Instruções de acesso | Onde está a chave, códigos da porta, etc. O prestador vê esta informação |
 | Prestador padrão | Prestador a quem ficam atribuídas as tarefas novas deste imóvel |
 | Valor base (€) | Valor usado quando não há tarifa para o serviço (ver [Tarifas](#41-tarifas)) |
-| Hora de saída e Hora de entrada | Horas a que o hóspede sai e o próximo entra, iguais às do anúncio no Airbnb ou no Booking |
+| Hora de saída e Hora de entrada | Horas a que o hóspede sai e o próximo entra, iguais às do anúncio no Airbnb |
 | Fuso horário | Fuso do imóvel; as horas das tarefas usam este fuso |
 
 A **janela de limpeza** é calculada a partir dos horários: começa 30 minutos depois da saída e acaba 30 minutos antes da entrada.
@@ -111,7 +111,7 @@ Mudar o prestador padrão só se aplica às tarefas criadas a partir desse momen
 
 ![Fontes iCal](manual/08-fontes-ical.png)
 
-As fontes iCal ligam cada imóvel ao calendário do Airbnb ou do Booking. As reservas importadas criam as tarefas de limpeza automaticamente.
+As fontes iCal ligam cada imóvel ao calendário do Airbnb, a única plataforma suportada de momento. As reservas importadas criam as tarefas de limpeza automaticamente.
 
 1. Escolha o **Imóvel**.
 2. Carregue em **+ Nova fonte** e cole o link iCal do anúncio.
