@@ -3,7 +3,6 @@ import type { AppUser } from '../api'
 import { Navigation } from '../components/Navigation'
 import { pageTitles } from '../components/navigationConfig'
 import type { Page } from '../components/navigationConfig'
-import { ApiHealthStatus } from '../diagnostics/components/ApiHealthStatus'
 import { DashboardPage } from '../pages/DashboardPage'
 import { IcalImportPage } from '../pages/IcalImportPage'
 import { IcalSourcesPage } from '../pages/IcalSourcesPage'
@@ -11,6 +10,12 @@ import { PropertiesPage } from '../pages/PropertiesPage'
 import { ServiceProvidersPage } from '../pages/ServiceProvidersPage'
 import { TasksPage } from '../pages/TasksPage'
 import { NoticesPage } from '../pages/NoticesPage'
+import { AlertsPage } from '../pages/AlertsPage'
+import { useTaskAlertCounts } from '../hooks/useTaskAlertCounts'
+import { RatesPage } from '../pages/RatesPage'
+import { ChecklistsPage } from '../pages/ChecklistsPage'
+import { MonthlyReportPage } from '../pages/MonthlyReportPage'
+import { ServiceEntriesPage } from '../pages/ServiceEntriesPage'
 import { Button } from '../components/Button'
 
 type AuthenticatedAppProps = {
@@ -32,6 +37,12 @@ export function AuthenticatedApp({
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
 
+  // Providers cannot read alerts (403), so they never poll.
+  const alertCounts = useTaskAlertCounts(user.role !== 'service_provider')
+  const navigationBadges = alertCounts.counts
+    ? { alerts: { count: alertCounts.counts.active, urgent: alertCounts.counts.high > 0 } }
+    : undefined
+
   const today = new Intl.DateTimeFormat('pt-PT', {
     dateStyle: 'short',
   }).format(new Date())
@@ -50,7 +61,6 @@ export function AuthenticatedApp({
     return (
       <main className="login-page">
         <div className="login-api-status">
-          <ApiHealthStatus />
         </div>
 
         <div className="provider-card">
@@ -87,7 +97,7 @@ export function AuthenticatedApp({
           </div>
         </div>
 
-        <Navigation current={page} onNavigate={setPage} />
+        <Navigation current={page} onNavigate={setPage} badges={navigationBadges} />
 
         <div className="admin-user">
           <span className="admin-user-avatar" aria-hidden="true">
@@ -135,6 +145,7 @@ export function AuthenticatedApp({
               <Navigation
                 current={page}
                 onNavigate={navigateFromMobile}
+                badges={navigationBadges}
               />
             </div>
           </div>
@@ -145,7 +156,7 @@ export function AuthenticatedApp({
           </div>
 
           <div className="admin-topbar-actions">
-            <ApiHealthStatus />
+            
 
             <time className="admin-date">{today}</time>
 
@@ -170,6 +181,9 @@ export function AuthenticatedApp({
           {page === 'dashboard' && (
             <DashboardPage onNavigate={setPage} />
           )}
+          {page === 'alerts' && (
+            <AlertsPage onSessionExpired={onSessionExpired} onAlertsChanged={alertCounts.refresh} />
+          )}
           {page === 'properties' && <PropertiesPage />}
           {page === 'serviceProviders' && <ServiceProvidersPage />}
           {page === 'icalImport' && <IcalImportPage />}
@@ -178,6 +192,10 @@ export function AuthenticatedApp({
             <TasksPage onSessionExpired={onSessionExpired} />
           )}
           {page === 'notices' && <NoticesPage />}
+          {page === 'rates' && <RatesPage />}
+          {page === 'checklists' && <ChecklistsPage />}
+          {page === 'serviceEntries' && <ServiceEntriesPage />}
+          {page === 'monthlyReport' && <MonthlyReportPage />}
         </main>
       </div>
     </div>

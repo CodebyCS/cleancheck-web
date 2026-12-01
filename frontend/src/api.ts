@@ -32,6 +32,9 @@ export function errorMessage(error: unknown): string {
         if (error.response.status === 429) {
             return 'Tentativas excedidas. Aguarde alguns minutos e tente novamente'
         }
+        if (error.response.status >= 500) {
+        return 'Ocorreu um erro no servidor. Tente novamente.'
+        }
 
         return error.response.data?.message ?? 'O pedido falhou.'
     }

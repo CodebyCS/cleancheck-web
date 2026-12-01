@@ -9,17 +9,32 @@ export type TaskSummary = {
   booking_id: number
   service_provider_id: number | null
   service_provider: string | null
+  provider_notes: string | null
   is_overdue: boolean
+  missing_evidence: boolean
   completed_at: string | null
   completed_by: string | null
   updated_at: string
   deleted_at: string | null
+  evidence_accepted_at: string | null
+  evidence_accepted_by: string | null
 }
 
 export type TaskDetail = TaskSummary & {
   property_address: string | null
   scheduled_end_at: string | null
   started_at: string | null
+  assignment_version: number
+}
+
+export type TaskEvidence = {
+  id: number
+  kind: 'photo' | 'video'
+  mime_type: string
+  size_bytes: number
+  original_name: string
+  created_at: string
+  file_url: string
 }
 
 export type AssignmentResult = {
@@ -35,7 +50,6 @@ export type TaskListOptions = {
   propertyId?: number
   unassigned?: boolean
   overdue?: boolean
-  inConflict?: boolean
 }
 
 type TaskListResponse = {
@@ -54,7 +68,6 @@ export async function listTasks(options: TaskListOptions = {}): Promise<TaskSumm
     ...(options.propertyId ? { property_id: options.propertyId } : {}),
     ...(options.unassigned ? { unassigned: 1} : {}),
     ...(options.overdue ? { overdue: 1} : {}),
-    ...(options.inConflict ? { inConflict: 1} : {}),
   }
 
   const firstResponse = await api.get<TaskListResponse>('/api/tasks', {
@@ -90,19 +103,55 @@ export async function getTask(id: number): Promise<TaskDetail> {
   return response.data.data
 }
 
-export async function assignTask(id: number, providerId: number): Promise<AssignmentResult> {
-  await api.get('/sanctum/csrf-cookie')
-
-  const response = await api.patch<{ data: AssignmentResult }>(`/api/tasks/${id}`, {
-    service_provider_id: providerId,
-  })
+export async function listTaskEvidence(taskId: number): Promise<TaskEvidence[]> {
+  const response = await api.get<{ data: TaskEvidence[] }>(
+    `/api/tasks/${taskId}/evidence`,
+  )
 
   return response.data.data
 }
 
-export async function completeTask(id: number): Promise<TaskDetail> {
+export async function getTaskEvidenceFile(fileUrl: string): Promise<Blob> {
+  const response = await api.get<Blob>(fileUrl, {
+    responseType: 'blob',
+  })
+
+  return response.data
+}
+
+export async function assignTask(
+  id: number,
+  providerId: number,
+  expectedAssignmentVersion: number,
+): Promise<AssignmentResult> {
   await api.get('/sanctum/csrf-cookie')
-  const response = await api.post<{ data: TaskDetail }>(`/api/tasks/${id}/complete`)
+
+  const form = new URLSearchParams({
+    _method: 'PATCH',
+    service_provider_id: String(providerId),
+    expected_assignment_version: String(expectedAssignmentVersion),
+  })
+
+  const response = await api.post<{
+    data: Omit<AssignmentResult, 'service_provider_id'> & {
+      service_provider_id: number | string
+    }
+  }>(`/api/tasks/${id}`, form)
+
+  const assignment = response.data.data
+
+  return {
+    ...assignment,
+    service_provider_id: Number(assignment.service_provider_id),
+  }
+}
+
+export async function completeTask(id: number, reason: string): Promise<TaskDetail> {
+  await api.get('/sanctum/csrf-cookie')
+  const response = await api.post<{ data: TaskDetail }>(
+    `/api/tasks/${id}/complete`,
+    { reason },
+  )
   return response.data.data
 }
 
@@ -114,5 +163,24 @@ export async function cancelTask(id: number): Promise<void> {
 export async function restoreTask(id: number): Promise<TaskDetail> {
   await api.get('/sanctum/csrf-cookie')
   const response = await api.post<{ data: TaskDetail }>(`/api/tasks/${id}/restore`)
+  return response.data.data
+}
+
+export async function completeTasks(
+  taskIds: number[],
+  reason: string,
+  acceptMissingEvidence = false,
+): Promise<TaskDetail[]> {
+  await api.get('/sanctum/csrf-cookie')
+
+  const response = await api.post<{ data: TaskDetail[] }>(
+    '/api/tasks/complete-many',
+    {
+      task_ids: taskIds,
+      reason,
+      ...(acceptMissingEvidence ? { accept_missing_evidence: true } : {}),
+    },
+  )
+
   return response.data.data
 }
