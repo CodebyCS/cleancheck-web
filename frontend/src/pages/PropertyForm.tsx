@@ -174,7 +174,7 @@ export function PropertyForm({ property, providerOptions, providerName, onClose,
         <fieldset className="schedule-fieldset">
           <legend>Horários dos hóspedes</legend>
           <p className="form-hint">
-            Horas a que o hóspede sai e o próximo entra, iguais às do anúncio no Airbnb/Booking (o iCal só traz as datas).
+            Horas a que o hóspede sai e o próximo entra, iguais às do anúncio no Airbnb (o iCal só traz as datas).
             Valem para todas as reservas deste imóvel; para mudar só uma reserva, use o ajuste local da reserva.
           </p>
           <div className="form-grid">
