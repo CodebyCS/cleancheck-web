@@ -102,6 +102,7 @@ export function TasksPage({ onSessionExpired }: Props) {
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailError, setDetailError] = useState('')
   const [providerId, setProviderId] = useState('')
+  const [editingAssignment, setEditingAssignment] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
@@ -168,6 +169,7 @@ export function TasksPage({ onSessionExpired }: Props) {
     setDetail(null)
     setDetailError('')
     setProviderId('')
+    setEditingAssignment(false)
     setSaveError('')
     setConfirmation(null)
     setDetailLoading(true)
@@ -220,6 +222,26 @@ export function TasksPage({ onSessionExpired }: Props) {
     }
   }
 
+  function startAssignmentEdit() {
+    if (!detail || saving || detailLoading || detailError) return
+
+    setProviderId(
+      detail.service_provider_id === null ? '' : String(detail.service_provider_id),
+    )
+    setSaveError('')
+    setEditingAssignment(true)
+  }
+
+  function cancelAssignmentEdit() {
+    if (saving) return
+
+    setProviderId(
+      detail?.service_provider_id == null ? '' : String(detail.service_provider_id),
+    )
+    setSaveError('')
+    setEditingAssignment(false)
+  }
+
   async function handleAssign(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!detail || !providerId) return
@@ -239,6 +261,18 @@ export function TasksPage({ onSessionExpired }: Props) {
       )
       if (result.id !== detail.id || result.service_provider_id !== selectedProvider.id) {
         throw new Error('A API não confirmou a atribuição esperada.')
+      }
+      if (selectedIdRef.current === result.id) {
+        setDetail((current) => {
+          if (!current || current.id !== result.id) return current
+
+          return {
+            ...current,
+            service_provider_id: result.service_provider_id,
+            service_provider: selectedProvider.name,
+          }
+        })
+        setEditingAssignment(false)
       }
       setConfirmation({
         taskId: result.id,
@@ -432,6 +466,20 @@ export function TasksPage({ onSessionExpired }: Props) {
       setCompletingSelected(false)
     }
   }
+    if (showReview) {
+      return (
+        <section className="tasks-page" aria-labelledby="tasks-review-title">
+          <header className="tasks-heading">
+            <h1 id="tasks-review-title">Revisão</h1>
+            <Button variant="secondary" onClick={() => setShowReview(false)}>
+              Voltar às tarefas
+            </Button>
+          </header>
+
+          <TaskReviewQueue describeError={describeReviewError} />
+        </section>
+      )
+    }
 
   return (
     <section className="tasks-page" aria-labelledby="tasks-title">
@@ -458,47 +506,42 @@ export function TasksPage({ onSessionExpired }: Props) {
         </div>
       </header>
 
-      <div className="tasks-toolbar">
-        <fieldset className="task-filters">
-          <legend>Filtrar tarefas</legend>
+      <section className="tasks-toolbar task-filter-panel" aria-labelledby="task-filters-title">
+        <div className="task-filter-header">
+          <h2 id="task-filters-title">Filtrar tarefas</h2>
 
-          <label className="task-filter-option">
-            <input
-              type="checkbox"
-              checked={showCompletedOnly}
-              onChange={(event) => {clearTaskSelection()
-                setShowCompletedOnly(event.target.checked)}}
-            />
-            <span>Concluídas</span>
-          </label>
+          <button
+            type="button"
+            className="task-filter-reset"
+            disabled={
+              !showCompletedOnly
+              && !overdueOnly
+              && !showDeleted
+              && !filterProviderId
+              && !filterPropertyId
+            }
+            onClick={() => {
+              clearTaskSelection()
+              setShowCompletedOnly(false)
+              setOverdueOnly(false)
+              setShowDeleted(false)
+              setFilterProviderId('')
+              setFilterPropertyId('')
+            }}
+          >
+            Limpar filtros
+          </button>
+        </div>
 
-          <label className="task-filter-option">
-            <input
-              type="checkbox"
-              checked={overdueOnly}
-              onChange={(event) => {clearTaskSelection()
-                setOverdueOnly(event.target.checked)}}
-            />
-            <span>Atrasadas</span>
-          </label>
-
-          <label className="task-filter-option">
-            <input
-              type="checkbox"
-              checked={showDeleted}
-              onChange={(event) => {clearTaskSelection()
-                setShowDeleted(event.target.checked)}}
-            />
-            <span>Mostrar apagadas</span>
-          </label>
-
-          <label className="grid min-w-40 gap-1.5 text-xs text-slate-600">
+        <div className="task-filter-selects">
+          <label>
             <span>Prestador atual</span>
             <select
-              className='min-h-9 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700'
               value={filterProviderId}
-              onChange={(event) =>{clearTaskSelection()
-                setFilterProviderId(event.target.value)}}
+              onChange={(event) => {
+                clearTaskSelection()
+                setFilterProviderId(event.target.value)
+              }}
             >
               <option value="">Todos os prestadores</option>
               {providerOptions.map((provider) => (
@@ -509,13 +552,14 @@ export function TasksPage({ onSessionExpired }: Props) {
             </select>
           </label>
 
-          <label className="grid min-w-40 gap-1.5 text-xs text-slate-600">
+          <label>
             <span>Imóvel</span>
             <select
-              className='min-h-9 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700'
               value={filterPropertyId}
-              onChange={(event) => {clearTaskSelection()
-                setFilterPropertyId(event.target.value)}}
+              onChange={(event) => {
+                clearTaskSelection()
+                setFilterPropertyId(event.target.value)
+              }}
             >
               <option value="">Todos os imóveis</option>
               {properties.map((property) => (
@@ -525,30 +569,68 @@ export function TasksPage({ onSessionExpired }: Props) {
               ))}
             </select>
           </label>
-        </fieldset>
-
-        <div
-          className="task-view-controls"
-          role="group"
-          aria-label="Apresentação das tarefas"
-        >
-          <button
-            type="button"
-            aria-pressed={viewMode === 'list'}
-            onClick={() => setViewMode('list')}
-          >
-            Lista
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={viewMode === 'week'}
-            onClick={() => setViewMode('week')}
-          >
-            Semana
-          </button>
         </div>
-      </div>
+
+        <div className="task-filter-bottom">
+          <div className="task-quick-group" role="group" aria-labelledby="task-quick-title">
+            <span id="task-quick-title">Estado rápido</span>
+            <div className="task-quick-filters">
+
+            <button
+              type="button"
+              aria-pressed={showCompletedOnly}
+              onClick={() => {
+                clearTaskSelection()
+                setShowCompletedOnly(!showCompletedOnly)
+              }}
+            >
+              Concluídas
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={overdueOnly}
+              onClick={() => {
+                clearTaskSelection()
+                setOverdueOnly(!overdueOnly)
+              }}
+            >
+              Atrasadas
+            </button>
+
+            <label className="task-filter-option">
+              <input
+                type="checkbox"
+                checked={showDeleted}
+                onChange={(event) => {
+                  clearTaskSelection()
+                  setShowDeleted(event.target.checked)
+                }}
+              />
+              Mostrar apagadas
+            </label>
+            </div>
+          </div>
+
+          <div className="task-view-controls" role="group" aria-label="Apresentação das tarefas">
+            <button
+              type="button"
+              aria-pressed={viewMode === 'list'}
+              onClick={() => setViewMode('list')}
+            >
+              Lista
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={viewMode === 'week'}
+              onClick={() => setViewMode('week')}
+            >
+              Semana
+            </button>
+          </div>
+        </div>
+      </section>
 
       {viewMode === 'week' && (
         <div className="task-week-controls">
@@ -589,7 +671,7 @@ export function TasksPage({ onSessionExpired }: Props) {
 
       {bulkActionError && <Message type="error">{bulkActionError}</Message>}
 
-      <div className="tasks-actions mb-1">
+      <div className="tasks-actions task-results-toolbar mb-1">
         <Button
           variant="secondary"
           onClick={toggleSelectAllVisibleTasks}
@@ -619,6 +701,12 @@ export function TasksPage({ onSessionExpired }: Props) {
               Limpar seleção
             </Button>
           </>
+        )}
+        {viewMode === 'list' && !loading && !listError && (
+          <p className="task-results-count" role="status">
+            A mostrar <strong>{tasksInCurrentList.length}</strong>{' '}
+            {tasksInCurrentList.length === 1 ? 'tarefa' : 'tarefas'}
+          </p>
         )}
       </div>
 
@@ -684,6 +772,9 @@ export function TasksPage({ onSessionExpired }: Props) {
             saving={saving}
             providers={providers}
             providerId={providerId}
+            editingAssignment={editingAssignment}
+            onEditAssignment={startAssignmentEdit}
+            onCancelAssignment={cancelAssignmentEdit}
             onProviderChange={setProviderId}
             saveError={saveError}
             onAssign={(event) => void handleAssign(event)}
