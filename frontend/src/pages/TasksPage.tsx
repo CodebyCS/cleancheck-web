@@ -106,6 +106,7 @@ export function TasksPage({ onSessionExpired }: Props) {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
+  const [assignmentWarningsRevision, setAssignmentWarningsRevision] = useState(0)
   const [showDeleted, setShowDeleted] = useState(false)
   const [overdueOnly, setOverdueOnly] = useState(false)
   const [showCompletedOnly, setShowCompletedOnly] = useState(false)
@@ -279,6 +280,7 @@ export function TasksPage({ onSessionExpired }: Props) {
         providerId: result.service_provider_id,
         providerName: selectedProvider.name,
       })
+      setAssignmentWarningsRevision((revision) => revision + 1)
 
     } catch (error) {
       setSaveError(requestError(error, onSessionExpired))
@@ -665,7 +667,13 @@ export function TasksPage({ onSessionExpired }: Props) {
         </div>
       )}
 
-      <AssignmentWarnings refreshToken={tasks} onOpenTask={(id) => void openTask(id)} onSessionExpired={onSessionExpired} onTaskIdsChange={setAssignmentWarningTaskIds}/>
+      <AssignmentWarnings
+        refreshToken={tasks}
+        assignmentRevision={assignmentWarningsRevision}
+        onOpenTask={(id) => void openTask(id)}
+        onSessionExpired={onSessionExpired}
+        onTaskIdsChange={setAssignmentWarningTaskIds}
+      />
 
       {confirmation && <Message type="success">A API confirmou a atribuição da tarefa #{confirmation.taskId} a {confirmation.providerName} (prestador #{confirmation.providerId}).</Message>}
 

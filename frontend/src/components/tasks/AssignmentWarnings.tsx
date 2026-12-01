@@ -7,6 +7,7 @@ import './AssignmentWarnings.css'
 type Props = {
   // Any value that changes when the task list is refreshed, so the warnings follow it.
   refreshToken: unknown
+  assignmentRevision: number
   onOpenTask: (taskId: number) => void
   onSessionExpired: () => void
   onTaskIdsChange: (taskIds: number[]) => void
@@ -49,10 +50,16 @@ function dateLabel(value: string | null): string {
  * Tasks that need a decision: without provider, with an inactive provider or with a schedule conflict.
  * Nothing is assigned here; the task is opened so staff can change the provider manually.
  */
-export function AssignmentWarnings({ refreshToken, onOpenTask, onSessionExpired, onTaskIdsChange }: Props) {
+export function AssignmentWarnings({
+  refreshToken,
+  assignmentRevision,
+  onOpenTask,
+  onSessionExpired,
+  onTaskIdsChange,
+}: Props) {
   const [items, setItems] = useState<TaskAssignmentWarning[]>([])
   const [error, setError] = useState('')
-  const [expanded, setExpanded] = useState(true)
+  const [expanded, setExpanded] = useState(false)
   // Kept in a ref so a new callback from the parent does not trigger another request.
   const sessionExpiredRef = useRef(onSessionExpired)
 
@@ -93,7 +100,7 @@ export function AssignmentWarnings({ refreshToken, onOpenTask, onSessionExpired,
     return () => {
       active = false
     }
-  }, [refreshToken, onTaskIdsChange])
+  }, [refreshToken, assignmentRevision, onTaskIdsChange])
 
   if (error) {
     return <p className="assignment-warnings-error" role="status">{error}</p>
