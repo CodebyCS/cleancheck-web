@@ -506,47 +506,42 @@ export function TasksPage({ onSessionExpired }: Props) {
         </div>
       </header>
 
-      <div className="tasks-toolbar">
-        <fieldset className="task-filters">
-          <legend>Filtrar tarefas</legend>
+      <section className="tasks-toolbar task-filter-panel" aria-labelledby="task-filters-title">
+        <div className="task-filter-header">
+          <h2 id="task-filters-title">Filtrar tarefas</h2>
 
-          <label className="task-filter-option">
-            <input
-              type="checkbox"
-              checked={showCompletedOnly}
-              onChange={(event) => {clearTaskSelection()
-                setShowCompletedOnly(event.target.checked)}}
-            />
-            <span>Concluídas</span>
-          </label>
+          <button
+            type="button"
+            className="task-filter-reset"
+            disabled={
+              !showCompletedOnly
+              && !overdueOnly
+              && !showDeleted
+              && !filterProviderId
+              && !filterPropertyId
+            }
+            onClick={() => {
+              clearTaskSelection()
+              setShowCompletedOnly(false)
+              setOverdueOnly(false)
+              setShowDeleted(false)
+              setFilterProviderId('')
+              setFilterPropertyId('')
+            }}
+          >
+            Limpar filtros
+          </button>
+        </div>
 
-          <label className="task-filter-option">
-            <input
-              type="checkbox"
-              checked={overdueOnly}
-              onChange={(event) => {clearTaskSelection()
-                setOverdueOnly(event.target.checked)}}
-            />
-            <span>Atrasadas</span>
-          </label>
-
-          <label className="task-filter-option">
-            <input
-              type="checkbox"
-              checked={showDeleted}
-              onChange={(event) => {clearTaskSelection()
-                setShowDeleted(event.target.checked)}}
-            />
-            <span>Mostrar apagadas</span>
-          </label>
-
-          <label className="grid min-w-40 gap-1.5 text-xs text-slate-600">
+        <div className="task-filter-selects">
+          <label>
             <span>Prestador atual</span>
             <select
-              className='min-h-9 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700'
               value={filterProviderId}
-              onChange={(event) =>{clearTaskSelection()
-                setFilterProviderId(event.target.value)}}
+              onChange={(event) => {
+                clearTaskSelection()
+                setFilterProviderId(event.target.value)
+              }}
             >
               <option value="">Todos os prestadores</option>
               {providerOptions.map((provider) => (
@@ -557,13 +552,14 @@ export function TasksPage({ onSessionExpired }: Props) {
             </select>
           </label>
 
-          <label className="grid min-w-40 gap-1.5 text-xs text-slate-600">
+          <label>
             <span>Imóvel</span>
             <select
-              className='min-h-9 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-700'
               value={filterPropertyId}
-              onChange={(event) => {clearTaskSelection()
-                setFilterPropertyId(event.target.value)}}
+              onChange={(event) => {
+                clearTaskSelection()
+                setFilterPropertyId(event.target.value)
+              }}
             >
               <option value="">Todos os imóveis</option>
               {properties.map((property) => (
@@ -573,30 +569,68 @@ export function TasksPage({ onSessionExpired }: Props) {
               ))}
             </select>
           </label>
-        </fieldset>
-
-        <div
-          className="task-view-controls"
-          role="group"
-          aria-label="Apresentação das tarefas"
-        >
-          <button
-            type="button"
-            aria-pressed={viewMode === 'list'}
-            onClick={() => setViewMode('list')}
-          >
-            Lista
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={viewMode === 'week'}
-            onClick={() => setViewMode('week')}
-          >
-            Semana
-          </button>
         </div>
-      </div>
+
+        <div className="task-filter-bottom">
+          <div className="task-quick-group" role="group" aria-labelledby="task-quick-title">
+            <span id="task-quick-title">Estado rápido</span>
+            <div className="task-quick-filters">
+
+            <button
+              type="button"
+              aria-pressed={showCompletedOnly}
+              onClick={() => {
+                clearTaskSelection()
+                setShowCompletedOnly(!showCompletedOnly)
+              }}
+            >
+              Concluídas
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={overdueOnly}
+              onClick={() => {
+                clearTaskSelection()
+                setOverdueOnly(!overdueOnly)
+              }}
+            >
+              Atrasadas
+            </button>
+
+            <label className="task-filter-option">
+              <input
+                type="checkbox"
+                checked={showDeleted}
+                onChange={(event) => {
+                  clearTaskSelection()
+                  setShowDeleted(event.target.checked)
+                }}
+              />
+              Mostrar apagadas
+            </label>
+            </div>
+          </div>
+
+          <div className="task-view-controls" role="group" aria-label="Apresentação das tarefas">
+            <button
+              type="button"
+              aria-pressed={viewMode === 'list'}
+              onClick={() => setViewMode('list')}
+            >
+              Lista
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={viewMode === 'week'}
+              onClick={() => setViewMode('week')}
+            >
+              Semana
+            </button>
+          </div>
+        </div>
+      </section>
 
       {viewMode === 'week' && (
         <div className="task-week-controls">
@@ -637,7 +671,7 @@ export function TasksPage({ onSessionExpired }: Props) {
 
       {bulkActionError && <Message type="error">{bulkActionError}</Message>}
 
-      <div className="tasks-actions mb-1">
+      <div className="tasks-actions task-results-toolbar mb-1">
         <Button
           variant="secondary"
           onClick={toggleSelectAllVisibleTasks}
@@ -667,6 +701,12 @@ export function TasksPage({ onSessionExpired }: Props) {
               Limpar seleção
             </Button>
           </>
+        )}
+        {viewMode === 'list' && !loading && !listError && (
+          <p className="task-results-count" role="status">
+            A mostrar <strong>{tasksInCurrentList.length}</strong>{' '}
+            {tasksInCurrentList.length === 1 ? 'tarefa' : 'tarefas'}
+          </p>
         )}
       </div>
 
