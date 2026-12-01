@@ -816,3 +816,25 @@
     margin-left: auto;
   }
 }
+
+.task-detail .task-assignment-form {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border, #d9e5e7);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.task-assignment-form > label {
+  margin: 0;
+  color: var(--text-heading);
+  font-weight: var(--weight-semibold);
+}
+
+.task-assignment-form > .tasks-actions {
+  margin: 2px 0 0;
+}

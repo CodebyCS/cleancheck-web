@@ -216,7 +216,7 @@ export function TaskDetailPanel({
             </Button>
           </div>
         ) : (
-          <form onSubmit={onAssign}>
+          <form className="task-assignment-form" onSubmit={onAssign}>
             <label htmlFor="task-provider">Prestador ativo</label>
 
             <select
