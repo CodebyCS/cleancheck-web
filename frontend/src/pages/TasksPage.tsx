@@ -452,12 +452,23 @@ export function TasksPage({ onSessionExpired }: Props) {
       return handleCompleteSelected(true)
     }
 
+    const input = window.prompt('Indica o motivo da conclusão em lote pela gestão.')
+    if (input === null) return
+
+    const reason = input.trim()
+
+    if (!reason || reason.length > 500) {
+      setBulkActionError('Indica um motivo com 1 a 500 caracteres.')
+      return
+    }
+
     setCompletingSelected(true)
     setBulkActionError('')
 
     try {
       await completeTasks(
         selectedTasks.map((task) => task.id),
+        reason,
         missingEvidenceTasks.length > 0 && acceptMissingEvidence,
       )
       setSelectedTaskIds(new Set())

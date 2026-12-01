@@ -3,6 +3,7 @@ import axios from 'axios'
 import { getTask, getTaskEvidenceFile, listTaskEvidence } from '../../services/tasks'
 import type { TaskDetail, TaskEvidence } from '../../services/tasks'
 import { listReviewQueue, reviewExecution } from '../../services/taskReviews'
+import { Button } from '../Button'
 import type {
   ReviewDecision,
   ReviewExecution,
@@ -16,6 +17,11 @@ type Props = {
 type ReviewDetail = {
   task: TaskDetail
   evidence: TaskEvidence[]
+}
+
+function checklistLabel(key: string): string {
+  if (key === 'kitchen_clean') return 'Cozinha limpa'
+  return key.replaceAll('_', ' ')
 }
 
 function responseLabel(value: ReviewExecution['responses'][number]['value']): string {
@@ -163,98 +169,139 @@ export function TaskReviewQueue({ describeError }: Props) {
       {queue?.data.length === 0 && <p>Sem execuções por rever.</p>}
 
       {queue && queue.data.length > 0 && (
-        <>
-          <ul>
+        <div className="task-review-list-card">
+          <ul className="task-review-list">
             {queue.data.map((execution) => (
               <li key={execution.id}>
                 <button
                   type="button"
+                  className="task-item"
                   disabled={saving}
-                  aria-pressed={selected?.id === execution.id}
+                  aria-current={selected?.id === execution.id ? 'true' : undefined}
                   onClick={() => selectExecution(execution)}
                 >
-                  Tarefa #{execution.task_id} · Execução #{execution.id}
-                  {execution.confirmed_at && (
-                    <> · {new Date(execution.confirmed_at).toLocaleString('pt-PT')}</>
-                  )}
+                  <strong>Tarefa #{execution.task_id}</strong>
+                  <span>
+                    Execução #{execution.id}
+                    {execution.confirmed_at && (
+                      <> · {new Date(execution.confirmed_at).toLocaleString('pt-PT')}</>
+                    )}
+                  </span>
                 </button>
               </li>
             ))}
           </ul>
 
-          <div className="tasks-actions">
-            <button
-              type="button"
+          <div className="tasks-actions task-review-pagination">
+            <Button
+              variant="secondary"
               disabled={saving || queue.current_page <= 1}
               onClick={() => changePage(queue.current_page - 1)}
             >
               Anterior
-            </button>
+            </Button>
+
             <span>Página {queue.current_page} de {queue.last_page}</span>
-            <button
-              type="button"
+
+            <Button
+              variant="secondary"
               disabled={saving || queue.current_page >= queue.last_page}
               onClick={() => changePage(queue.current_page + 1)}
             >
               Seguinte
-            </button>
+            </Button>
           </div>
-        </>
+        </div>
       )}
 
       {selected && (
-        <section aria-labelledby="review-detail-title">
-          <h3 id="review-detail-title">Execução #{selected.id}</h3>
+        <section className="task-detail task-review-detail" aria-labelledby="review-detail-title">
+          <header className="task-detail-header">
+            <div>
+              <h4 id="review-detail-title">Execução #{selected.id}</h4>
+              <p>
+                Tarefa #{selected.task_id}
+                {detail?.task.property && ` · ${detail.task.property}`}
+              </p>
+            </div>
+          </header>
+
           {detailError && <p role="alert">{detailError}</p>}
           {!detail && !detailError && <p role="status">A carregar o detalhe…</p>}
 
           {detail && (
             <>
-              <p>{detail.task.property ?? `Tarefa #${detail.task.id}`}</p>
-              {selected.observations && <p>{selected.observations}</p>}
+              <div className="task-detail-grid">
+                <section className="task-detail-card">
+                  <h4>Checklist</h4>
+                  {selected.responses.length === 0 ? (
+                    <p>Sem respostas registadas.</p>
+                  ) : (
+                    <dl className="task-fields">
+                      {selected.responses.map(({ key, value }) => (
+                        <div className="task-review-field" key={key}>
+                          <dt>{checklistLabel(key)}</dt>
+                          <dd>{responseLabel(value)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                </section>
 
-              <h4>Checklist</h4>
-              {selected.responses.length === 0 && <p>Sem respostas registadas.</p>}
-              <dl>
-                {selected.responses.map(({ key, value }) => (
-                  <div key={key}>
-                    <dt>{key}</dt>
-                    <dd>{responseLabel(value)}</dd>
-                  </div>
-                ))}
-              </dl>
-
-              <h4>Provas</h4>
-              {detail.evidence.length === 0 && <p>Sem provas disponíveis.</p>}
-              <ul>
-                {detail.evidence.map((item) => (
-                  <li key={item.id}>
-                    <button type="button" onClick={() => void downloadEvidence(item)}>
-                      Descarregar {item.original_name}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-
-              <label htmlFor="execution-review-reason">Motivo</label>
-              <textarea
-                id="execution-review-reason"
-                value={reason}
-                maxLength={500}
-                disabled={saving}
-                onChange={(event) => setReason(event.target.value)}
-              />
-
-              <div className="tasks-actions">
-                <button type="button" disabled={saving} onClick={() => void decide('approve')}>
-                  Aprovar
-                </button>
-                <button type="button" disabled={saving} onClick={() => void decide('reject')}>
-                  Rejeitar
-                </button>
+                <section className="task-detail-card">
+                  <h4>Observações</h4>
+                  <p>{selected.observations || 'Sem observações registadas.'}</p>
+                </section>
               </div>
 
-              {actionError && <p role="alert">{actionError}</p>}
+              <section className="task-detail-card">
+                <h4>Fotos e vídeos enviados</h4>
+                {detail.evidence.length === 0 ? (
+                  <p className="task-detail-empty">Sem provas disponíveis.</p>
+                ) : (
+                  <ul className="task-review-files">
+                    {detail.evidence.map((item) => (
+                      <li key={item.id}>
+                        <Button variant="secondary" onClick={() => void downloadEvidence(item)}>
+                          Descarregar {item.original_name}
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section className="task-detail-card">
+                <h4><label htmlFor="execution-review-reason">Motivo da decisão</label></h4>
+                <textarea
+                  id="execution-review-reason"
+                  className="task-review-reason"
+                  value={reason}
+                  rows={3}
+                  maxLength={500}
+                  disabled={saving}
+                  onChange={(event) => setReason(event.target.value)}
+                />
+                {actionError && <p role="alert">{actionError}</p>}
+              </section>
+
+              <footer className="task-detail-footer">
+                <div className="task-detail-footer-meta">
+                  <Button
+                    variant="secondary"
+                    className="task-detail-cancel"
+                    disabled={saving}
+                    onClick={() => void decide('reject')}
+                  >
+                    Rejeitar
+                  </Button>
+                </div>
+                <div className="task-actions">
+                  <Button disabled={saving} onClick={() => void decide('approve')}>
+                    Aprovar
+                  </Button>
+                </div>
+              </footer>
             </>
           )}
         </section>
