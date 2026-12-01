@@ -168,6 +168,7 @@ export async function restoreTask(id: number): Promise<TaskDetail> {
 
 export async function completeTasks(
   taskIds: number[],
+  reason: string,
   acceptMissingEvidence = false,
 ): Promise<TaskDetail[]> {
   await api.get('/sanctum/csrf-cookie')
@@ -176,6 +177,7 @@ export async function completeTasks(
     '/api/tasks/complete-many',
     {
       task_ids: taskIds,
+      reason,
       ...(acceptMissingEvidence ? { accept_missing_evidence: true } : {}),
     },
   )
