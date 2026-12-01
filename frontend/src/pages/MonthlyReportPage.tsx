@@ -12,6 +12,7 @@ import { amountSourceLabels } from '../services/serviceEntries'
 import { listServiceProviders } from '../services/serviceProviders'
 import type { ServiceProvider } from '../services/serviceProviders'
 import { formatAmount, formatDate, formatSigned } from './serviceEntryFormat'
+import { downloadMonthlyReportExcel } from '../services/monthlyReportExcel'
 import './records.css'
 import './RatesPage.css'
 import './ServiceEntriesPage.css'
@@ -104,12 +105,18 @@ export function MonthlyReportPage() {
     )
   }
 
-  async function handleExport() {
+  async function handleExport(format: 'csv' | 'xlsx') {
+    if (format === 'xlsx' && !report) return
+
     setExporting(true)
     setExportError('')
 
     try {
-      await downloadMonthlyReportCsv({ month, serviceProviderId })
+      if (format === 'csv') {
+        await downloadMonthlyReportCsv({ month, serviceProviderId })
+      } else if (report) {
+        await downloadMonthlyReportExcel(report)
+      }
     } catch (error) {
       setExportError(errorMessage(error))
     } finally {
@@ -156,12 +163,17 @@ export function MonthlyReportPage() {
         />
         <Button
           variant="secondary"
-          onClick={handleExport}
-          loading={exporting}
-          loadingText="A exportar..."
-          disabled={loading || unavailable || !!loadError}
+          onClick={() => void handleExport('csv')}
+          disabled={loading || unavailable || !!loadError || exporting}
         >
           Exportar CSV
+        </Button>
+
+        <Button
+          onClick={() => void handleExport('xlsx')}
+          disabled={!hasData || loading || unavailable || !!loadError || exporting}
+        >
+          Exportar Excel
         </Button>
       </div>
 
